@@ -1,0 +1,1405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Aqualite">
+<meta name="theme-color" content="#0e0f12" id="meta-theme">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<link rel="icon" type="image/png" href="./logo.png">
+<title>Aqualite iOS Preview</title>
+<style>
+  :root {
+    --strip: #0e0f12;
+    --bar: #1d1e22;
+    --page: #131417;
+    --field: #282a30;
+    --card: #1c1d21;
+    --control: #303238;
+    --text: #eff0f3;
+    --dim: #a0a3ac;
+    --accent: #8ab4f8;
+    --bar-bg: rgba(29, 30, 34, 0.94);
+    --shadow: rgba(0, 0, 0, 0.34);
+    --sat: env(safe-area-inset-top, 0px);
+    --sab: env(safe-area-inset-bottom, 0px);
+  }
+  [data-theme="light"] {
+    --strip: #dfe1e6;
+    --bar: #ffffff;
+    --page: #f6f7f9;
+    --field: #eff1f5;
+    --card: #ffffff;
+    --control: #dcdfe5;
+    --text: #1f2023;
+    --dim: #555860;
+    --accent: #1a66d2;
+    --bar-bg: rgba(255, 255, 255, 0.94);
+    --shadow: rgba(0, 0, 0, 0.08);
+  }
+  [data-private="true"] {
+    --strip: #1b142b;
+    --bar: #261c3b;
+    --page: #151021;
+    --field: #33274e;
+    --card: #221936;
+    --control: #3f3160;
+    --accent: #cbb0ff;
+    --bar-bg: rgba(38, 28, 59, 0.95);
+  }
+  [data-theme="light"][data-private="true"] {
+    --strip: #d9c9f2;
+    --bar: #e6dcf7;
+    --page: #f3eefb;
+    --field: #ffffff;
+    --card: #ffffff;
+    --control: #cbbce8;
+    --accent: #7551b3;
+    --bar-bg: rgba(230, 220, 247, 0.95);
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0; height: 100%; width: 100%; overflow: hidden;
+    background: var(--page); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .app {
+    display: flex; flex-direction: column; height: 100dvh; width: 100%; max-width: 480px;
+    margin: 0 auto; position: relative; background: var(--page); overflow: hidden;
+  }
+  .app.top-bar { flex-direction: column; }
+
+  /* Viewport */
+  .viewport {
+    flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; position: relative;
+    padding-top: var(--sat);
+  }
+
+  /* Start Page */
+  .start-page { padding: 18px 20px 120px; }
+  .sp-header { display: flex; align-items: center; gap: 12px; margin-bottom: 24px; }
+  .sp-logo { width: 36px; height: 36px; border-radius: 9px; object-fit: cover; flex-shrink: 0; }
+  .sp-title { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; }
+  .sp-sub { font-size: 12px; color: var(--accent); font-weight: 500; }
+  .icon-btn {
+    width: 36px; height: 36px; border-radius: 50%; border: 0.75px solid var(--control);
+    background: var(--card); color: var(--dim); display: grid; place-items: center;
+    cursor: pointer; margin-left: auto;
+  }
+  .section-title { font-size: 19px; font-weight: 700; margin: 0 0 12px; letter-spacing: -0.01em; }
+  .fav-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px 12px; margin-bottom: 26px; }
+  .fav-tile {
+    display: flex; flex-direction: column; align-items: center; gap: 7px;
+    background: none; border: none; color: var(--text); padding: 0; cursor: pointer;
+  }
+  .fav-box {
+    width: 62px; height: 62px; border-radius: 14px; background: var(--card);
+    border: 0.75px solid var(--control); display: grid; place-items: center;
+    font-size: 26px; font-weight: 700; font-family: ui-rounded, -apple-system, sans-serif;
+    transition: transform 0.12s ease;
+  }
+  .fav-tile:active .fav-box { transform: scale(0.93); }
+  .fav-name { font-size: 12px; font-weight: 500; max-width: 72px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  .card {
+    background: var(--card); border: 0.75px solid var(--control); border-radius: 14px;
+    padding: 14px; margin-bottom: 22px;
+  }
+  .privacy-card { display: flex; align-items: center; gap: 14px; width: 100%; text-align: left; color: var(--text); cursor: pointer; }
+  .shield-badge {
+    width: 44px; height: 44px; border-radius: 12px; background: color-mix(in srgb, var(--accent) 16%, transparent);
+    color: var(--accent); display: grid; place-items: center; flex-shrink: 0;
+  }
+  .private-banner { border-color: color-mix(in srgb, var(--accent) 45%, transparent); display: flex; gap: 12px; align-items: flex-start; }
+
+  .recent-list { padding: 0; overflow: hidden; }
+  .recent-row {
+    display: flex; align-items: center; gap: 12px; padding: 11px 14px;
+    width: 100%; background: none; border: none; color: var(--text); text-align: left; cursor: pointer;
+  }
+  .recent-row + .recent-row { border-top: 0.5px solid var(--control); }
+  .recent-dot {
+    width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center;
+    font-weight: 700; font-size: 14px; flex-shrink: 0;
+  }
+
+  /* Demo Web Page Surface */
+  .webpage-wrap {
+    min-height: 100%; padding-bottom: 120px; transition: filter 0.18s ease, background 0.18s ease;
+    background: #ffffff; color: #16181c;
+  }
+  .webpage-wrap.dark-reader { background: #181a1b; color: #e8e6e3; }
+  .webpage-wrap.dark-reader .wp-card { background: #212426; border-color: #323639; }
+  .webpage-wrap.dark-reader .wp-nav { background: #1e2022; border-color: #2f3336; }
+  .webpage-wrap.dark-reader .wp-muted { color: #9ea4ac; }
+  .webpage-wrap.dark-reader .wp-ad { background: #2b261d; border-color: #4f4225; }
+  .webpage-wrap.desktop-mode .wp-inner { max-width: 100%; font-size: 12.5px; }
+  .wp-nav {
+    position: sticky; top: 0; z-index: 2; padding: 12px 16px; display: flex; align-items: center; gap: 10px;
+    background: #f8f9fa; border-bottom: 1px solid #e4e6ea; font-weight: 700; font-size: 17px;
+  }
+  .wp-inner { padding: 14px 16px; transform-origin: top left; }
+  .wp-card {
+    background: #f8f9fb; border: 1px solid #e5e7ec; border-radius: 12px; padding: 13px; margin-bottom: 12px;
+  }
+  .wp-ad {
+    background: #fff8e6; border: 1px dashed #e0a800; border-radius: 12px; padding: 12px; margin-bottom: 12px;
+  }
+  .wp-ad.hidden-by-shield { display: none; }
+  .wp-muted { color: #5f6570; font-size: 13px; }
+  .wp-h1 { font-size: 24px; font-weight: 700; margin: 4px 0 12px; line-height: 1.22; }
+  .wp-p { font-size: 15.5px; line-height: 1.62; margin: 0 0 14px; }
+  .wp-pill {
+    display: inline-block; font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 99px;
+    background: rgba(138, 180, 248, 0.18); color: var(--accent); margin-bottom: 6px;
+  }
+  .reader-mode {
+    background: var(--page) !important; color: var(--text) !important; padding: 24px 22px 130px !important;
+    font-family: Georgia, "Times New Roman", serif;
+  }
+  .reader-mode .wp-nav, .reader-mode .wp-ad { display: none !important; }
+  .reader-mode .wp-h1 { font-family: -apple-system, sans-serif; font-size: 27px; }
+  .reader-mode .wp-p { font-size: 18.5px; line-height: 1.72; }
+  mark.find-hit { background: #ffe066; color: #111; border-radius: 3px; padding: 0 2px; }
+
+  /* Bottom Safari Bar */
+  .safari-bar {
+    background: var(--bar-bg);
+    -webkit-backdrop-filter: blur(22px); backdrop-filter: blur(22px);
+    border-top: 0.5px solid var(--control);
+    padding-bottom: calc(6px + var(--sab));
+    position: relative; z-index: 20; transition: transform 0.22s ease;
+    user-select: none; -webkit-user-select: none;
+  }
+  .app.top-bar .safari-bar {
+    border-top: none; border-bottom: 0.5px solid var(--control);
+    padding-top: var(--sat); padding-bottom: 6px;
+  }
+  .bar-expanded { padding: 8px 12px 0; }
+  .capsule-wrap { position: relative; transition: transform 0.16s cubic-bezier(.2,.8,.3,1); touch-action: none; }
+  .capsule {
+    height: 44px; border-radius: 13px; background: var(--field);
+    border: 0.75px solid var(--control);
+    box-shadow: 0 2px 10px var(--shadow);
+    display: flex; align-items: center; padding: 0 4px; position: relative; overflow: hidden;
+  }
+  .cap-btn {
+    width: 34px; height: 34px; border: none; background: none; color: var(--text);
+    display: grid; place-items: center; cursor: pointer; position: relative; flex-shrink: 0;
+  }
+  .cap-dot {
+    width: 6px; height: 6px; border-radius: 50%; background: var(--accent);
+    position: absolute; top: 6px; right: 5px;
+  }
+  .cap-center {
+    flex: 1; height: 100%; border: none; background: none; color: var(--text);
+    display: flex; align-items: center; justify-content: center; gap: 5px;
+    font-size: 15px; font-weight: 500; cursor: pointer; min-width: 0; padding: 0 4px;
+  }
+  .cap-center.placeholder { color: var(--dim); font-weight: 400; }
+  .cap-domain { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .progress-line {
+    position: absolute; left: 0; bottom: 0; height: 2.5px; background: var(--accent);
+    width: 0%; transition: width 0.25s ease, opacity 0.2s ease; opacity: 0;
+  }
+  .toolbar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 6px 4px 0;
+  }
+  .tb-btn {
+    width: 44px; height: 36px; border: none; background: none; color: var(--accent);
+    display: grid; place-items: center; cursor: pointer;
+  }
+  .tb-btn:disabled { color: var(--dim); opacity: 0.35; pointer-events: none; }
+  .tabs-badge {
+    width: 22px; height: 22px; border-radius: 5.5px; border: 1.8px solid var(--accent);
+    display: grid; place-items: center; font-size: 11px; font-weight: 700;
+    font-family: ui-rounded, -apple-system, sans-serif; color: var(--accent);
+  }
+
+  .bar-collapsed {
+    display: none; align-items: center; justify-content: center; gap: 5px;
+    padding: 7px 16px 2px; font-size: 13px; font-weight: 500; color: var(--text); cursor: pointer;
+  }
+  .safari-bar.collapsed .bar-expanded { display: none; }
+  .safari-bar.collapsed .bar-collapsed { display: flex; }
+
+  /* Find Bar */
+  .find-bar {
+    display: none; align-items: center; gap: 8px; padding: 8px 12px;
+    background: var(--bar); border-top: 0.5px solid var(--control); z-index: 22;
+  }
+  .find-bar.open { display: flex; }
+  .find-input {
+    flex: 1; height: 36px; border-radius: 10px; border: none; background: var(--field);
+    color: var(--text); padding: 0 12px; font-size: 15px; outline: none;
+  }
+
+  /* Address Overlay */
+  .overlay {
+    position: absolute; inset: 0; background: var(--page); z-index: 40;
+    display: none; flex-direction: column; padding-top: var(--sat);
+  }
+  .overlay.open { display: flex; }
+  .addr-top {
+    display: flex; align-items: center; gap: 10px; padding: 10px 14px;
+    background: var(--bar); border-bottom: 0.5px solid var(--control);
+  }
+  .addr-box {
+    flex: 1; height: 42px; border-radius: 12px; background: var(--field);
+    border: 1px solid color-mix(in srgb, var(--accent) 65%, transparent);
+    display: flex; align-items: center; gap: 8px; padding: 0 12px;
+  }
+  .addr-input {
+    flex: 1; background: none; border: none; color: var(--text); font-size: 16px; outline: none;
+  }
+  .addr-list { flex: 1; overflow-y: auto; padding-bottom: 16px; }
+  .addr-sec { font-size: 12px; font-weight: 600; color: var(--dim); text-transform: uppercase; padding: 14px 16px 6px; }
+  .addr-row {
+    display: flex; align-items: center; gap: 12px; width: 100%; padding: 11px 16px;
+    background: none; border: none; color: var(--text); text-align: left; cursor: pointer;
+  }
+  .addr-row:active { background: var(--field); }
+  .quick-keys {
+    display: flex; gap: 8px; overflow-x: auto; padding: 8px 14px calc(8px + var(--sab));
+    background: var(--bar); border-top: 0.5px solid var(--control);
+  }
+  .qkey {
+    background: var(--field); color: var(--text); border: none; border-radius: 8px;
+    padding: 6px 12px; font-family: ui-monospace, monospace; font-size: 14px; font-weight: 600; cursor: pointer;
+  }
+
+  /* Tab Grid */
+  .tab-grid-view {
+    position: absolute; inset: 0; background: var(--strip); z-index: 45;
+    display: none; flex-direction: column; padding-top: var(--sat);
+  }
+  .tab-grid-view.open { display: flex; }
+  .tg-search {
+    margin: 10px 16px; height: 38px; border-radius: 11px; background: var(--field);
+    display: flex; align-items: center; gap: 8px; padding: 0 12px;
+  }
+  .tg-search input { flex: 1; background: none; border: none; color: var(--text); font-size: 15px; outline: none; }
+  .tg-cards {
+    flex: 1; overflow-y: auto; display: grid; grid-template-columns: repeat(2, 1fr);
+    gap: 14px; padding: 6px 16px 24px; align-content: start;
+  }
+  .tab-card {
+    border-radius: 15px; overflow: hidden; background: var(--page);
+    border: 1px solid var(--control); box-shadow: 0 3px 10px var(--shadow); cursor: pointer;
+  }
+  .tab-card.active { border: 2.5px solid var(--accent); }
+  .tc-head {
+    display: flex; align-items: center; gap: 6px; padding: 7px 8px 7px 10px; background: var(--bar);
+    font-size: 12px; font-weight: 600;
+  }
+  .tc-title { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tc-close {
+    width: 22px; height: 22px; border-radius: 50%; border: none; background: var(--field);
+    color: var(--dim); font-size: 13px; display: grid; place-items: center; cursor: pointer;
+  }
+  .tc-body {
+    height: 154px; padding: 12px; display: flex; flex-direction: column; justify-content: center;
+    align-items: center; gap: 6px; text-align: center;
+  }
+  .tg-bottom {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 8px 14px calc(8px + var(--sab)); background: var(--bar); border-top: 0.5px solid var(--control);
+  }
+  .seg-pill {
+    display: flex; background: var(--field); border: 0.75px solid var(--control);
+    border-radius: 99px; padding: 3px; gap: 3px;
+  }
+  .seg-btn {
+    border: none; background: none; color: var(--dim); font-size: 13px; font-weight: 600;
+    padding: 6px 12px; border-radius: 99px; cursor: pointer;
+  }
+  .seg-btn.active { background: var(--bar); color: var(--text); }
+
+  /* Bottom Sheets */
+  .sheet-backdrop {
+    position: absolute; inset: 0; background: rgba(0, 0, 0, 0.48); z-index: 50;
+    display: none; align-items: flex-end;
+  }
+  .sheet-backdrop.open { display: flex; }
+  .sheet {
+    width: 100%; max-height: 86dvh; background: var(--page);
+    border-radius: 20px 20px 0 0; border-top: 0.75px solid var(--control);
+    display: flex; flex-direction: column; overflow: hidden;
+    padding-bottom: var(--sab);
+  }
+  .sheet-grab { width: 38px; height: 4.5px; border-radius: 99px; background: var(--control); margin: 8px auto 4px; }
+  .sheet-head {
+    display: flex; align-items: center; justify-content: space-between; padding: 6px 16px 12px;
+    border-bottom: 0.5px solid var(--control);
+  }
+  .sheet-head h3 { margin: 0; font-size: 16px; font-weight: 700; }
+  .sheet-done { border: none; background: none; color: var(--accent); font-size: 16px; font-weight: 600; cursor: pointer; }
+  .sheet-body { overflow-y: auto; padding: 14px 16px 24px; }
+  .quick-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 16px; }
+  .qtile {
+    background: var(--card); border: 0.75px solid var(--control); border-radius: 12px;
+    padding: 11px 6px; display: flex; flex-direction: column; align-items: center; gap: 6px;
+    color: var(--text); font-size: 12px; font-weight: 500; cursor: pointer;
+  }
+  .group {
+    background: var(--card); border: 0.75px solid var(--control); border-radius: 14px;
+    margin-bottom: 16px; overflow: hidden;
+  }
+  .group-label { font-size: 12px; font-weight: 600; color: var(--dim); text-transform: uppercase; margin: 0 0 6px 6px; }
+  .row {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 12px 14px; font-size: 15px; width: 100%; background: none; border: none; color: var(--text); text-align: left;
+  }
+  .row + .row { border-top: 0.5px solid var(--control); }
+  .row-sub { font-size: 12px; color: var(--dim); margin-top: 2px; }
+  .row.btn-row { cursor: pointer; }
+  .row.btn-row:active { background: var(--field); }
+
+  .switch {
+    width: 48px; height: 28px; border-radius: 99px; background: var(--control);
+    position: relative; border: none; cursor: pointer; flex-shrink: 0; transition: background 0.18s;
+  }
+  .switch::after {
+    content: ""; position: absolute; top: 2px; left: 2px; width: 24px; height: 24px;
+    border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,0.3); transition: transform 0.18s;
+  }
+  .switch.on { background: #34c759; }
+  .switch.on::after { transform: translateX(20px); }
+
+  .slider-row { padding: 10px 14px; border-top: 0.5px solid var(--control); }
+  .slider-row input[type="range"] { width: 100%; accent-color: var(--accent); margin-top: 4px; }
+
+  .zoom-ctrl { display: flex; align-items: center; gap: 6px; }
+  .zoom-btn {
+    width: 32px; height: 28px; border-radius: 8px; border: 0.75px solid var(--control);
+    background: var(--field); color: var(--text); font-size: 16px; font-weight: 600; cursor: pointer;
+  }
+
+  .peek-btn {
+    border: 0.75px solid var(--control); background: var(--field); color: var(--text);
+    border-radius: 8px; padding: 6px 12px; font-size: 13px; font-weight: 600; cursor: pointer;
+  }
+  .peek-btn.peeking { background: var(--accent); color: #0e0f12; border-color: var(--accent); }
+
+  .lib-tabs {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; background: var(--field);
+    padding: 3px; border-radius: 10px; margin: 10px 16px 4px;
+  }
+  .lib-tab {
+    border: none; background: none; color: var(--dim); font-size: 13px; font-weight: 600;
+    padding: 7px 4px; border-radius: 8px; cursor: pointer;
+  }
+  .lib-tab.active { background: var(--bar); color: var(--text); }
+
+  .toast {
+    position: absolute; top: calc(12px + var(--sat)); left: 50%; transform: translateX(-50%);
+    background: var(--bar); border: 0.75px solid var(--control); color: var(--text);
+    padding: 8px 14px; border-radius: 99px; font-size: 13px; font-weight: 600;
+    box-shadow: 0 4px 16px var(--shadow); z-index: 90; opacity: 0; pointer-events: none;
+    transition: opacity 0.2s ease; white-space: nowrap;
+  }
+  .toast.show { opacity: 1; }
+  .preview-pill {
+    font-size: 11px; color: var(--dim); background: var(--field); padding: 3px 8px;
+    border-radius: 99px; border: 0.5px solid var(--control);
+  }
+</style>
+</head>
+<body>
+<div class="app" id="app" data-theme="dark" data-private="false">
+  <div class="toast" id="toast"></div>
+  <div class="viewport" id="viewport"></div>
+
+  <div class="find-bar" id="find-bar">
+    <input class="find-input" id="find-input" placeholder="Find on page" autocomplete="off">
+    <span id="find-count" style="font-size:12px;color:var(--dim);min-width:34px;text-align:center;"></span>
+    <button class="sheet-done" id="find-done" style="font-size:15px;">Done</button>
+  </div>
+
+  <div class="safari-bar" id="safari-bar">
+    <div class="bar-collapsed" id="bar-collapsed">
+      <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" style="opacity:.65"><path d="M17 10h-1V7a4 4 0 0 0-8 0v3H7a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2Zm-7-3a2 2 0 1 1 4 0v3h-4V7Z"/></svg>
+      <span id="collapsed-domain"></span>
+    </div>
+
+    <div class="bar-expanded">
+      <div class="capsule-wrap" id="capsule-wrap">
+        <div class="capsule">
+          <button class="cap-btn" id="btn-pagemenu" aria-label="Page Settings">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="6" x2="20" y2="6"/><circle cx="9" cy="6" r="2" fill="currentColor"/><line x1="4" y1="12" x2="20" y2="12"/><circle cx="15" cy="12" r="2" fill="currentColor"/><line x1="4" y1="18" x2="20" y2="18"/><circle cx="11" cy="18" r="2" fill="currentColor"/></svg>
+            <span class="cap-dot" id="cap-dot"></span>
+          </button>
+
+          <button class="cap-center" id="btn-address">
+            <span id="cap-icon"></span>
+            <span class="cap-domain" id="cap-domain">Search or enter website</span>
+          </button>
+
+          <button class="cap-btn" id="btn-reload" aria-label="Reload">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
+          </button>
+          <div class="progress-line" id="progress-line"></div>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <button class="tb-btn" id="tb-back" aria-label="Back">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+        <button class="tb-btn" id="tb-fwd" aria-label="Forward">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+        <button class="tb-btn" id="tb-share" aria-label="Share">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
+        </button>
+        <button class="tb-btn" id="tb-library" aria-label="Bookmarks">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+        </button>
+        <button class="tb-btn" id="tb-tabs" aria-label="Tabs">
+          <span class="tabs-badge" id="tabs-badge">1</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="overlay" id="addr-overlay">
+    <div class="addr-top">
+      <div class="addr-box">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--dim)" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input class="addr-input" id="addr-input" placeholder="Search or enter website name" autocomplete="off" autocapitalize="none" enterkeyhint="go">
+        <button id="addr-clear" style="border:none;background:none;color:var(--dim);font-size:17px;display:none;cursor:pointer;">✕</button>
+      </div>
+      <button class="sheet-done" id="addr-cancel">Cancel</button>
+    </div>
+    <div class="addr-list" id="addr-list"></div>
+    <div class="quick-keys">
+      <button class="qkey">.com</button>
+      <button class="qkey">.org</button>
+      <button class="qkey">.net</button>
+      <button class="qkey">.io</button>
+      <button class="qkey">/</button>
+      <button class="qkey">:</button>
+    </div>
+  </div>
+
+  <div class="tab-grid-view" id="tab-grid">
+    <div class="tg-search">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--dim)" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input id="tg-search-input" placeholder="Search Tabs">
+    </div>
+    <div class="tg-cards" id="tg-cards"></div>
+    <div class="tg-bottom">
+      <button class="tb-btn" id="tg-add" aria-label="New Tab">
+        <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      </button>
+      <div class="seg-pill">
+        <button class="seg-btn active" id="seg-normal">1 Tabs</button>
+        <button class="seg-btn" id="seg-private">Private</button>
+      </div>
+      <button class="sheet-done" id="tg-done">Done</button>
+    </div>
+  </div>
+
+  <div class="sheet-backdrop" id="sheet-backdrop">
+    <div class="sheet" id="sheet">
+      <div class="sheet-grab"></div>
+      <div class="sheet-head">
+        <h3 id="sheet-title">Aqualite</h3>
+        <button class="sheet-done" id="sheet-done">Done</button>
+      </div>
+      <div class="sheet-body" id="sheet-body"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const DEMO_SITES = {
+  'reddit.com': {
+    title: 'Reddit - Dive into anything',
+    host: 'reddit.com',
+    color: '#ff4500',
+    nav: 'reddit  •  r/technology',
+    ads: 2,
+    html: `
+      <div class="wp-card">
+        <span class="wp-pill">r/technology • 2h ago</span>
+        <div class="wp-h1" style="font-size:19px;">Lightweight browsers cut mobile & desktop RAM in half</div>
+        <p class="wp-p wp-muted">4.2k upvotes • 618 comments — Users report smoother 120Hz scrolling and far less background tab memory pressure when inactive tabs suspend automatically.</p>
+      </div>
+      <div class="wp-ad" data-ad="1">
+        <span class="wp-pill" style="background:rgba(224,168,0,.2);color:#c79100;">Promoted Ad</span>
+        <div style="font-weight:700;margin-bottom:4px;">Sponsored Tracker Banner (Blocked by Aqualite Shield)</div>
+        <div class="wp-muted">Toggle Shield off in the Page Menu to watch this ad appear and vanish live.</div>
+      </div>
+      <div class="wp-card">
+        <span class="wp-pill">r/iOS • 5h ago</span>
+        <div class="wp-h1" style="font-size:18px;">Bottom floating tab bar swipe gestures feel effortless one-handed</div>
+        <p class="wp-p wp-muted">1.8k upvotes • 294 comments — Try swiping left or right right on the Aqualite capsule bar below to switch tabs, or swipe up for the Tab Grid!</p>
+      </div>
+      <div class="wp-ad" data-ad="1">
+        <span class="wp-pill" style="background:rgba(224,168,0,.2);color:#c79100;">Sponsored</span>
+        <div style="font-weight:700;margin-bottom:4px;">Third-party Ad Network Unit</div>
+        <div class="wp-muted">Native WebKit WKContentRuleList blocks these with zero JS overhead.</div>
+      </div>
+      <div class="wp-card">
+        <span class="wp-pill">r/privacy • 7h ago</span>
+        <div class="wp-h1" style="font-size:18px;">Why native content blockers beat JavaScript ad blockers on iOS</div>
+        <p class="wp-p wp-muted">942 upvotes • 127 comments — Scroll down further to see the bottom bar smoothly collapse like iOS Safari, then scroll up to expand it.</p>
+      </div>
+      <div class="wp-card">
+        <span class="wp-pill">r/swift • 11h ago</span>
+        <div class="wp-h1" style="font-size:18px;">Pooling WKWebView instances to cap memory at 4 live tabs</div>
+        <p class="wp-p wp-muted">610 upvotes • 88 comments — Older background tabs snapshot cleanly and free their web process RAM automatically.</p>
+      </div>
+    `
+  },
+  'en.wikipedia.org': {
+    title: 'Web browser — Wikipedia',
+    host: 'en.wikipedia.org',
+    color: '#69b4ff',
+    nav: 'Wikipedia',
+    ads: 0,
+    html: `
+      <div class="wp-h1">Web browser</div>
+      <p class="wp-muted" style="margin-bottom:14px;">From Wikipedia, the free encyclopedia</p>
+      <p class="wp-p">A <strong>web browser</strong> is an application for accessing websites. When a user requests a web page from a particular website, the browser retrieves its files from a web server and then displays the page on the user's screen.</p>
+      <p class="wp-p">On iOS, browsers use Apple's WebKit engine (WKWebView), combining hardware-accelerated compositing with native content blocking via WKContentRuleList for low memory usage and smooth scrolling.</p>
+      <p class="wp-p"><strong>Try Aqualite's Page Menu (left button in the address bar):</strong> toggle <em>Dark Mode</em> on/off, hold <em>Peek Original</em> to preview Wikipedia's light colors, drag the Brightness/Contrast/Sepia sliders live, or turn on <em>Reader View</em>.</p>
+      <p class="wp-p">Modern mobile browsers place the address bar at the bottom of the screen for ergonomic thumb reach, allowing horizontal swipes across the address capsule to flip directly between open tabs and vertical swipes upward to reveal the tab overview grid.</p>
+      <p class="wp-p">Memory efficiency remains one of the primary challenges in browser design. Keeping empty start pages free of web processes and unloading inactive background tabs dramatically reduces peak memory consumption on media-heavy sites.</p>
+    `
+  },
+  'm.youtube.com': {
+    title: 'YouTube',
+    host: 'm.youtube.com',
+    color: '#ff4d4f',
+    nav: '▶ YouTube',
+    ads: 2,
+    html: `
+      <div class="wp-ad" data-ad="1">
+        <span class="wp-pill" style="background:rgba(224,168,0,.2);color:#c79100;">Ad • Sponsored</span>
+        <div style="font-weight:700;">Masthead Video Ad (Hidden when Aqualite Shield is ON)</div>
+      </div>
+      <div class="wp-card">
+        <div style="height:170px;border-radius:10px;background:linear-gradient(135deg,#1d3557,#457b9d);display:grid;place-items:center;color:#fff;font-weight:700;margin-bottom:10px;">▶ 14:28 — Building a Fast iOS Browser</div>
+        <div style="font-weight:700;font-size:15.5px;">Inside Aqualite: Low-Memory Browser Architecture</div>
+        <div class="wp-muted" style="margin-top:4px;">Tech Deep Dive • 184K views • 1 day ago</div>
+      </div>
+      <div class="wp-card">
+        <div style="height:170px;border-radius:10px;background:linear-gradient(135deg,#2b2d42,#8d99ae);display:grid;place-items:center;color:#fff;font-weight:700;margin-bottom:10px;">▶ 09:12 — Dark Mode Without Flashes</div>
+        <div style="font-weight:700;font-size:15.5px;">Zero White Flashes & Instant Theme Switching</div>
+        <div class="wp-muted" style="margin-top:4px;">Design Systems • 92K views • 3 days ago</div>
+      </div>
+      <div class="wp-ad" data-ad="1">
+        <span class="wp-pill" style="background:rgba(224,168,0,.2);color:#c79100;">Ad</span>
+        <div style="font-weight:700;">In-feed Promotional Card</div>
+      </div>
+    `
+  },
+  'x.com': {
+    title: 'Home / X',
+    host: 'x.com',
+    color: '#b9bec6',
+    nav: '𝕏  For you',
+    ads: 1,
+    html: `
+      <div class="wp-card">
+        <div style="font-weight:700;">@dolev24 <span class="wp-muted">• 12m</span></div>
+        <p class="wp-p" style="margin-top:6px;">Testing Aqualite on iPhone — Safari-style bottom capsule bar, swipe to switch tabs, native ad blocker, and Dark Reader built right in.</p>
+      </div>
+      <div class="wp-ad" data-ad="1">
+        <span class="wp-pill" style="background:rgba(224,168,0,.2);color:#c79100;">Ad</span>
+        <div style="font-weight:700;">Promoted Timeline Post (Blocked by Shield)</div>
+      </div>
+      <div class="wp-card">
+        <div style="font-weight:700;">@webkit <span class="wp-muted">• 2h</span></div>
+        <p class="wp-p" style="margin-top:6px;">WKContentRuleList compiles blocking rules into native bytecode, keeping page load speed fast and battery drain low.</p>
+      </div>
+    `
+  },
+  'm.twitch.tv': {
+    title: 'Twitch',
+    host: 'm.twitch.tv',
+    color: '#bea0ff',
+    nav: 'Twitch  •  Live',
+    ads: 1,
+    html: `
+      <div class="wp-card">
+        <div style="height:175px;border-radius:10px;background:linear-gradient(135deg,#3b1d60,#6441a5);display:grid;place-items:center;color:#fff;font-weight:700;margin-bottom:10px;">● LIVE • 12.4K viewers</div>
+        <div style="font-weight:700;">Late Night Coding & Speedruns</div>
+        <div class="wp-muted">Software & Game Development</div>
+      </div>
+      <div class="wp-ad" data-ad="1">
+        <span class="wp-pill" style="background:rgba(224,168,0,.2);color:#c79100;">Ad</span>
+        <div style="font-weight:700;">Display Banner Ad (Blocked by Shield)</div>
+      </div>
+    `
+  },
+  'github.com': {
+    title: 'Dolev24/aqualite — GitHub',
+    host: 'github.com',
+    color: '#68cb6e',
+    nav: 'GitHub  •  Dolev24 / aqualite',
+    ads: 0,
+    html: `
+      <div class="wp-h1" style="font-size:21px;">Dolev24 / aqualite</div>
+      <p class="wp-p">A small, fast, low-memory browser for Windows — and now prototyping for iOS with a Safari-familiar interface, native WebKit Shield, and built-in Dark Mode.</p>
+      <div class="wp-card">
+        <div style="font-weight:700;margin-bottom:6px;">Key Architecture</div>
+        <div class="wp-muted">• SwiftUI + WKWebView (iOS 17+)<br>• Zero third-party dependencies<br>• Memory-capped WebView pool (max 4 live tabs)<br>• Dark Reader 4.9.138 MIT engine bridge</div>
+      </div>
+    `
+  }
+};
+
+const state = {
+  isPrivate: false,
+  normalTabs: [
+    { id: 1, host: null, title: 'Start Page', hist: [], histIdx: -1, zoom: 1.0, reader: false, desktop: false, blocked: 0 }
+  ],
+  privateTabs: [
+    { id: 100, host: null, title: 'Start Page', hist: [], histIdx: -1, zoom: 1.0, reader: false, desktop: false, blocked: 0 }
+  ],
+  activeNormalId: 1,
+  activePrivateId: 100,
+  nextId: 2,
+  bookmarks: [
+    { id: 'b1', title: 'Reddit', host: 'reddit.com', favorite: true, color: '#ff9365' },
+    { id: 'b2', title: 'YouTube', host: 'm.youtube.com', favorite: true, color: '#ff8aba' },
+    { id: 'b3', title: 'X', host: 'x.com', favorite: true, color: '#b9bec6' },
+    { id: 'b4', title: 'Twitch', host: 'm.twitch.tv', favorite: true, color: '#bea0ff' },
+    { id: 'b5', title: 'Wikipedia', host: 'en.wikipedia.org', favorite: true, color: '#69b4ff' },
+    { id: 'b6', title: 'GitHub', host: 'github.com', favorite: true, color: '#68cb6e' }
+  ],
+  readingList: [
+    { title: 'Web browser — Wikipedia', host: 'en.wikipedia.org', read: false }
+  ],
+  history: [
+    { title: 'Web browser — Wikipedia', host: 'en.wikipedia.org' },
+    { title: 'Reddit - Dive into anything', host: 'reddit.com' }
+  ],
+  settings: {
+    theme: 'dark',
+    barPos: 'bottom',
+    collapseOnScroll: true,
+    searchEngine: 'Google',
+    shieldOn: true,
+    blockAds: true,
+    blockTrackers: true,
+    blockCookies: true,
+    darkModeOn: true,
+    brightness: 100,
+    contrast: 100,
+    sepia: 0,
+    grayscale: 0,
+    maxLiveTabs: 4
+  },
+  shieldAllowed: new Set(),
+  darkDisabled: new Set(),
+  totalBlocked: 14,
+  peeking: false,
+  collapsed: false,
+  findQuery: '',
+  libTab: 'bookmarks',
+  activeSheet: null
+};
+
+const $ = (id) => document.getElementById(id);
+const currentTabs = () => state.isPrivate ? state.privateTabs : state.normalTabs;
+const activeTab = () => {
+  const id = state.isPrivate ? state.activePrivateId : state.activeNormalId;
+  return currentTabs().find(t => t.id === id) || currentTabs()[0];
+};
+
+function showToast(msg) {
+  const el = $('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => el.classList.remove('show'), 2100);
+}
+
+function setActiveId(id) {
+  if (state.isPrivate) state.activePrivateId = id;
+  else state.activeNormalId = id;
+}
+
+function navigateTab(hostOrQuery) {
+  const tab = activeTab();
+  let targetHost = hostOrQuery.trim().toLowerCase().replace(/^https?:\/\//, '').replace(/^www\./, '').split('/')[0];
+  let customSearch = null;
+  if (!DEMO_SITES[targetHost]) {
+    if (targetHost === 'youtube.com') targetHost = 'm.youtube.com';
+    else if (targetHost === 'twitch.tv') targetHost = 'm.twitch.tv';
+    else if (targetHost === 'wikipedia.org') targetHost = 'en.wikipedia.org';
+    else {
+      customSearch = hostOrQuery.trim();
+      targetHost = 'search:' + customSearch;
+    }
+  }
+  const site = DEMO_SITES[targetHost];
+  tab.host = targetHost;
+  tab.title = site ? site.title : `${customSearch} — ${state.settings.searchEngine}`;
+  tab.reader = false;
+  tab.hist = tab.hist.slice(0, tab.histIdx + 1);
+  tab.hist.push(targetHost);
+  tab.histIdx = tab.hist.length - 1;
+
+  const shieldActive = isShieldActive(targetHost);
+  const blockedNow = (site && shieldActive) ? site.ads : 0;
+  tab.blocked = blockedNow;
+  if (blockedNow > 0) state.totalBlocked += blockedNow;
+
+  if (!state.isPrivate && site) {
+    state.history = [{ title: site.title, host: site.host }, ...state.history.filter(h => h.host !== site.host)].slice(0, 30);
+  }
+
+  state.collapsed = false;
+  animateProgress();
+  renderAll();
+  $('viewport').scrollTop = 0;
+}
+
+function isShieldActive(host) {
+  return state.settings.shieldOn && state.settings.blockAds && host && !state.shieldAllowed.has(host);
+}
+
+function isDarkActive(host) {
+  return state.settings.darkModeOn && host && !state.darkDisabled.has(host) && !state.peeking;
+}
+
+function animateProgress() {
+  const line = $('progress-line');
+  line.style.opacity = '1';
+  line.style.width = '35%';
+  setTimeout(() => { line.style.width = '82%'; }, 90);
+  setTimeout(() => { line.style.width = '100%'; }, 220);
+  setTimeout(() => { line.style.opacity = '0'; line.style.width = '0%'; }, 420);
+}
+
+function renderAll() {
+  const app = $('app');
+  app.dataset.theme = state.settings.theme;
+  app.dataset.private = String(state.isPrivate);
+  app.classList.toggle('top-bar', state.settings.barPos === 'top');
+  if (state.settings.barPos === 'top') {
+    app.insertBefore($('safari-bar'), $('viewport'));
+  } else {
+    app.insertBefore($('safari-bar'), $('addr-overlay'));
+  }
+  $('meta-theme').content = state.isPrivate ? '#1b142b' : (state.settings.theme === 'dark' ? '#0e0f12' : '#dfe1e6');
+
+  renderViewport();
+  renderBar();
+  if (state.activeSheet) renderSheet();
+}
+
+function renderViewport() {
+  const vp = $('viewport');
+  const tab = activeTab();
+  if (!tab.host) {
+    const favs = state.bookmarks.filter(b => b.favorite).map(b => `
+      <button class="fav-tile" data-open="${b.host}">
+        <div class="fav-box" style="color:${b.color}">${b.title[0].toUpperCase()}</div>
+        <span class="fav-name">${b.title}</span>
+      </button>
+    `).join('');
+
+    const recents = state.history.slice(0, 4).map(h => `
+      <button class="recent-row" data-open="${h.host}">
+        <div class="recent-dot" style="background:color-mix(in srgb,var(--accent) 18%,transparent);color:var(--accent)">${h.host[0].toUpperCase()}</div>
+        <div style="min-width:0;flex:1">
+          <div style="font-size:15px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${h.title}</div>
+          <div style="font-size:12px;color:var(--dim)">${h.host}</div>
+        </div>
+      </button>
+    `).join('');
+
+    vp.innerHTML = `
+      <div class="start-page">
+        <div class="sp-header">
+          <img class="sp-logo" src="./logo.png" alt="Aqualite">
+          <div>
+            <div class="sp-title">${state.isPrivate ? 'Private Browsing' : 'Aqualite'}</div>
+            ${state.isPrivate ? '<div class="sp-sub">No history or cookies saved</div>' : '<span class="preview-pill">iOS Interactive UI Preview</span>'}
+          </div>
+          <button class="icon-btn" id="sp-settings" aria-label="Settings">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          </button>
+        </div>
+
+        ${state.isPrivate ? `
+          <div class="card private-banner">
+            <div style="font-size:20px;color:var(--accent)">✋</div>
+            <div>
+              <div style="font-weight:600;font-size:15px;margin-bottom:4px;">Private Browsing Mode</div>
+              <div style="font-size:13px;color:var(--dim);line-height:1.45;">Aqualite won't remember the pages you visit, search history, or cookies after you close your Private Tabs.</div>
+            </div>
+          </div>` : ''}
+
+        <h2 class="section-title">Favorites</h2>
+        <div class="fav-grid">${favs}</div>
+
+        <h2 class="section-title">Privacy Report</h2>
+        <button class="card privacy-card" id="sp-privacy">
+          <div class="shield-badge">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3zm0 2.18l6 2.25v4.66c0 4.03-2.66 7.82-6 8.86V4.18z"/></svg>
+          </div>
+          <div style="flex:1">
+            <div style="font-weight:600;font-size:15px;">${state.settings.shieldOn ? 'Aqualite Shield is active' : 'Aqualite Shield is paused'}</div>
+            <div style="font-size:13px;color:var(--dim);margin-top:2px;">${state.totalBlocked} ads & trackers blocked • Native WebKit rules</div>
+          </div>
+          <span style="color:var(--dim)">›</span>
+        </button>
+
+        ${!state.isPrivate && recents ? `
+          <h2 class="section-title">Recently Visited</h2>
+          <div class="card recent-list">${recents}</div>` : ''}
+      </div>
+    `;
+    vp.querySelectorAll('[data-open]').forEach(el => el.addEventListener('click', () => navigateTab(el.dataset.open)));
+    $('sp-settings')?.addEventListener('click', () => openSheet('settings'));
+    $('sp-privacy')?.addEventListener('click', () => openSheet('settings'));
+    return;
+  }
+
+  const site = DEMO_SITES[tab.host];
+  const darkOn = isDarkActive(tab.host);
+  const shieldOn = isShieldActive(tab.host);
+  const filterStr = darkOn
+    ? `brightness(${state.settings.brightness}%) contrast(${state.settings.contrast}%) sepia(${state.settings.sepia}%) grayscale(${state.settings.grayscale}%)`
+    : 'none';
+
+  let contentHTML = site ? site.html : `
+    <div class="wp-h1" style="font-size:20px;">Search results for "${tab.host.replace(/^search:/, '')}"</div>
+    <p class="wp-p wp-muted">Interactive UI preview — tap any favorite like Reddit, Wikipedia, or YouTube to test live Shield blocking, Dark Mode sliders, Reader View, and Safari bar gestures.</p>
+    <div class="wp-card"><div style="font-weight:700;">Wikipedia</div><div class="wp-muted">en.wikipedia.org</div></div>
+    <div class="wp-card"><div style="font-weight:700;">Reddit</div><div class="wp-muted">reddit.com</div></div>
+  `;
+
+  if (state.findQuery.trim().length > 0) {
+    const safe = state.findQuery.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const re = new RegExp(`(${safe})(?![^<]*>)`, 'gi');
+    let hits = 0;
+    contentHTML = contentHTML.replace(re, (m) => { hits++; return `<mark class="find-hit">${m}</mark>`; });
+    $('find-count').textContent = `${hits} hit${hits === 1 ? '' : 's'}`;
+  } else {
+    $('find-count').textContent = '';
+  }
+
+  vp.innerHTML = `
+    <div class="webpage-wrap ${darkOn ? 'dark-reader' : ''} ${tab.reader ? 'reader-mode' : ''} ${tab.desktop ? 'desktop-mode' : ''}" style="filter:${filterStr}">
+      <div class="wp-nav">${site ? site.nav : state.settings.searchEngine}</div>
+      <div class="wp-inner" style="font-size:${Math.round(tab.zoom * 100)}%">
+        ${contentHTML}
+      </div>
+    </div>
+  `;
+
+  if (shieldOn) {
+    vp.querySelectorAll('[data-ad="1"]').forEach(el => el.classList.add('hidden-by-shield'));
+  }
+}
+
+function renderBar() {
+  const tab = activeTab();
+  const bar = $('safari-bar');
+  const isStart = !tab.host;
+  bar.classList.toggle('collapsed', state.collapsed && !isStart);
+
+  const label = isStart ? 'Search or enter website' : (tab.host.startsWith('search:') ? tab.host.slice(7) : tab.host);
+  $('cap-domain').textContent = label;
+  $('collapsed-domain').textContent = label;
+  $('btn-address').classList.toggle('placeholder', isStart);
+  $('cap-icon').innerHTML = state.isPrivate
+    ? '<span style="color:var(--accent);font-size:12px;">✋</span>'
+    : (isStart
+      ? '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>'
+      : '<svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" style="opacity:.65"><path d="M17 10h-1V7a4 4 0 0 0-8 0v3H7a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2Zm-7-3a2 2 0 1 1 4 0v3h-4V7Z"/></svg>');
+
+  $('btn-reload').style.visibility = isStart ? 'hidden' : 'visible';
+  $('cap-dot').style.display = (!isStart && (isShieldActive(tab.host) || isDarkActive(tab.host))) ? 'block' : 'none';
+  $('tb-back').disabled = tab.histIdx <= 0;
+  $('tb-fwd').disabled = tab.histIdx >= tab.hist.length - 1;
+  $('tb-share').disabled = isStart;
+  $('tabs-badge').textContent = currentTabs().length;
+}
+
+let lastScrollY = 0, accDelta = 0;
+$('viewport').addEventListener('scroll', (e) => {
+  const sv = e.target;
+  const tab = activeTab();
+  if (!tab.host || !state.settings.collapseOnScroll) return;
+  const y = sv.scrollTop;
+  const dy = y - lastScrollY;
+  lastScrollY = y;
+  if (y <= 20) {
+    accDelta = 0;
+    if (state.collapsed) { state.collapsed = false; renderBar(); }
+    return;
+  }
+  if ((dy > 0 && accDelta < 0) || (dy < 0 && accDelta > 0)) accDelta = 0;
+  accDelta += dy;
+  if (accDelta > 36 && !state.collapsed) { accDelta = 0; state.collapsed = true; renderBar(); }
+  else if (accDelta < -22 && state.collapsed) { accDelta = 0; state.collapsed = false; renderBar(); }
+}, { passive: true });
+
+$('bar-collapsed').addEventListener('click', () => { state.collapsed = false; renderBar(); });
+
+let dragStart = null, justSwiped = false;
+const capWrap = $('capsule-wrap');
+capWrap.addEventListener('pointerdown', (e) => {
+  dragStart = { x: e.clientX, y: e.clientY, moved: false };
+});
+capWrap.addEventListener('pointermove', (e) => {
+  if (!dragStart) return;
+  const dx = e.clientX - dragStart.x;
+  const dy = e.clientY - dragStart.y;
+  if (Math.abs(dx) > 12 || Math.abs(dy) > 12) dragStart.moved = true;
+  if (Math.abs(dx) > Math.abs(dy)) {
+    capWrap.style.transform = `translateX(${dx * 0.42}px)`;
+  }
+});
+capWrap.addEventListener('pointerup', (e) => {
+  if (!dragStart) return;
+  const dx = e.clientX - dragStart.x;
+  const dy = e.clientY - dragStart.y;
+  capWrap.style.transform = '';
+  dragStart = null;
+
+  if (dy < -42 && Math.abs(dy) > Math.abs(dx)) {
+    justSwiped = true; setTimeout(() => { justSwiped = false; }, 250);
+    openTabGrid();
+    return;
+  }
+  if (Math.abs(dx) > 52 && Math.abs(dx) > Math.abs(dy)) {
+    justSwiped = true; setTimeout(() => { justSwiped = false; }, 250);
+    const tabs = currentTabs();
+    const idx = tabs.indexOf(activeTab());
+    if (dx < 0) {
+      if (idx < tabs.length - 1) {
+        setActiveId(tabs[idx + 1].id);
+        showToast(`Tab ${idx + 2} of ${tabs.length}`);
+      } else if (tabs[idx].host) {
+        newTab();
+        showToast('New Tab');
+      }
+    } else if (idx > 0) {
+      setActiveId(tabs[idx - 1].id);
+      showToast(`Tab ${idx} of ${tabs.length}`);
+    }
+    state.collapsed = false;
+    renderAll();
+  }
+});
+capWrap.addEventListener('pointercancel', () => { capWrap.style.transform = ''; dragStart = null; });
+
+function newTab(isPrivate = state.isPrivate) {
+  const t = { id: state.nextId++, host: null, title: 'Start Page', hist: [], histIdx: -1, zoom: 1.0, reader: false, desktop: false, blocked: 0 };
+  if (isPrivate) { state.privateTabs.push(t); state.isPrivate = true; state.activePrivateId = t.id; }
+  else { state.normalTabs.push(t); state.isPrivate = false; state.activeNormalId = t.id; }
+  return t;
+}
+
+$('tb-back').addEventListener('click', () => {
+  const tab = activeTab();
+  if (tab.histIdx > 0) {
+    tab.histIdx--;
+    tab.host = tab.hist[tab.histIdx];
+    tab.title = DEMO_SITES[tab.host]?.title || tab.host;
+    renderAll();
+  }
+});
+$('tb-fwd').addEventListener('click', () => {
+  const tab = activeTab();
+  if (tab.histIdx < tab.hist.length - 1) {
+    tab.histIdx++;
+    tab.host = tab.hist[tab.histIdx];
+    tab.title = DEMO_SITES[tab.host]?.title || tab.host;
+    renderAll();
+  }
+});
+$('tb-share').addEventListener('click', () => {
+  const tab = activeTab();
+  if (!tab.host) return;
+  const url = 'https://' + tab.host;
+  if (navigator.share) navigator.share({ title: tab.title, url }).catch(() => {});
+  else showToast(`Copied ${url}`);
+});
+$('btn-reload').addEventListener('click', () => { animateProgress(); showToast('Reloaded'); });
+$('btn-pagemenu').addEventListener('click', () => openSheet('pagemenu'));
+$('tb-library').addEventListener('click', () => openSheet('library'));
+$('tb-tabs').addEventListener('click', () => openTabGrid());
+
+$('btn-address').addEventListener('click', () => {
+  if (justSwiped) return;
+  const tab = activeTab();
+  $('addr-overlay').classList.add('open');
+  $('addr-input').value = tab.host ? (tab.host.startsWith('search:') ? tab.host.slice(7) : tab.host) : '';
+  $('addr-clear').style.display = $('addr-input').value ? 'block' : 'none';
+  renderAddressSuggestions();
+  setTimeout(() => { $('addr-input').focus(); $('addr-input').select(); }, 40);
+});
+$('addr-cancel').addEventListener('click', () => $('addr-overlay').classList.remove('open'));
+$('addr-clear').addEventListener('click', () => { $('addr-input').value = ''; $('addr-clear').style.display = 'none'; $('addr-input').focus(); renderAddressSuggestions(); });
+$('addr-input').addEventListener('input', () => {
+  $('addr-clear').style.display = $('addr-input').value ? 'block' : 'none';
+  renderAddressSuggestions();
+});
+$('addr-input').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && $('addr-input').value.trim()) {
+    $('addr-overlay').classList.remove('open');
+    navigateTab($('addr-input').value);
+  }
+});
+document.querySelectorAll('.qkey').forEach(btn => btn.addEventListener('click', () => {
+  $('addr-input').value += btn.textContent;
+  $('addr-input').focus();
+  renderAddressSuggestions();
+}));
+
+function renderAddressSuggestions() {
+  const q = $('addr-input').value.trim().toLowerCase();
+  const list = $('addr-list');
+  let html = '';
+
+  const openMatches = currentTabs().filter(t => t.host && t.id !== activeTab().id && (!q || t.host.includes(q) || t.title.toLowerCase().includes(q)));
+  if (q.length >= 2 && openMatches.length) {
+    html += '<div class="addr-sec">Switch to Tab</div>';
+    openMatches.forEach(t => {
+      html += `<button class="addr-row" data-tab="${t.id}"><span style="color:var(--accent)">⇥</span><div><div style="font-weight:500">${t.title}</div><div class="row-sub">${t.host}</div></div></button>`;
+    });
+  }
+
+  const bm = state.bookmarks.filter(b => !q || b.title.toLowerCase().includes(q) || b.host.includes(q));
+  if (bm.length) {
+    html += '<div class="addr-sec">Bookmarks</div>';
+    bm.slice(0, 4).forEach(b => {
+      html += `<button class="addr-row" data-go="${b.host}"><span style="color:#ffd43b">★</span><div><div style="font-weight:500">${b.title}</div><div class="row-sub">${b.host}</div></div></button>`;
+    });
+  }
+
+  if (q.length >= 2 && !state.isPrivate) {
+    html += `<div class="addr-sec">${state.settings.searchEngine} Suggestions</div>`;
+    [q, `${q} review`, `${q} ios`].forEach(s => {
+      html += `<button class="addr-row" data-go="${s}"><span style="color:var(--dim)">🔍</span><div>${s}</div></button>`;
+    });
+  }
+
+  list.innerHTML = html;
+  list.querySelectorAll('[data-go]').forEach(el => el.addEventListener('click', () => {
+    $('addr-overlay').classList.remove('open');
+    navigateTab(el.dataset.go);
+  }));
+  list.querySelectorAll('[data-tab]').forEach(el => el.addEventListener('click', () => {
+    $('addr-overlay').classList.remove('open');
+    setActiveId(Number(el.dataset.tab));
+    renderAll();
+  }));
+}
+
+function openTabGrid() {
+  $('tab-grid').classList.add('open');
+  renderTabGrid();
+}
+function renderTabGrid() {
+  const q = $('tg-search-input').value.trim().toLowerCase();
+  $('seg-normal').textContent = `${state.normalTabs.length} Tabs`;
+  $('seg-normal').classList.toggle('active', !state.isPrivate);
+  $('seg-private').classList.toggle('active', state.isPrivate);
+
+  const tabs = currentTabs().filter(t => !q || t.title.toLowerCase().includes(q) || (t.host || '').includes(q));
+  const curId = activeTab().id;
+  $('tg-cards').innerHTML = tabs.map(t => {
+    const site = t.host ? DEMO_SITES[t.host] : null;
+    return `
+      <div class="tab-card ${t.id === curId ? 'active' : ''}" data-select="${t.id}">
+        <div class="tc-head">
+          <span class="tc-title">${t.title}</span>
+          <button class="tc-close" data-close="${t.id}">✕</button>
+        </div>
+        <div class="tc-body">
+          ${t.host
+            ? `<div style="width:42px;height:42px;border-radius:11px;background:${site ? site.color + '24' : 'var(--field)'};color:${site ? site.color : 'var(--accent)'};display:grid;place-items:center;font-weight:700;font-size:20px;">${(site ? site.host : t.title)[0].toUpperCase()}</div>
+               <div style="font-size:12px;color:var(--dim);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${t.host}</div>`
+            : `<img src="./logo.png" style="width:36px;height:36px;border-radius:9px;opacity:.9"><div style="font-size:12px;color:var(--dim)">Start Page</div>`}
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  $('tg-cards').querySelectorAll('[data-select]').forEach(card => card.addEventListener('click', (e) => {
+    if (e.target.closest('[data-close]')) return;
+    setActiveId(Number(card.dataset.select));
+    $('tab-grid').classList.remove('open');
+    renderAll();
+  }));
+  $('tg-cards').querySelectorAll('[data-close]').forEach(btn => btn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const id = Number(btn.dataset.close);
+    const list = currentTabs();
+    const idx = list.findIndex(t => t.id === id);
+    if (idx >= 0) list.splice(idx, 1);
+    if (list.length === 0) newTab(state.isPrivate);
+    else if (activeTab() === undefined || !list.some(t => t.id === (state.isPrivate ? state.activePrivateId : state.activeNormalId))) {
+      setActiveId(list[Math.min(idx, list.length - 1)].id);
+    }
+    renderAll();
+    renderTabGrid();
+  }));
+}
+$('tg-search-input').addEventListener('input', renderTabGrid);
+$('tg-done').addEventListener('click', () => $('tab-grid').classList.remove('open'));
+$('tg-add').addEventListener('click', () => { newTab(state.isPrivate); $('tab-grid').classList.remove('open'); renderAll(); });
+$('seg-normal').addEventListener('click', () => { state.isPrivate = false; renderAll(); renderTabGrid(); });
+$('seg-private').addEventListener('click', () => { state.isPrivate = true; renderAll(); renderTabGrid(); });
+
+$('find-input').addEventListener('input', () => { state.findQuery = $('find-input').value; renderViewport(); });
+$('find-done').addEventListener('click', () => { state.findQuery = ''; $('find-input').value = ''; $('find-bar').classList.remove('open'); renderViewport(); });
+
+function openSheet(kind) {
+  state.activeSheet = kind;
+  $('sheet-backdrop').classList.add('open');
+  renderSheet();
+}
+function closeSheet() {
+  state.activeSheet = null;
+  state.peeking = false;
+  $('sheet-backdrop').classList.remove('open');
+  renderAll();
+}
+$('sheet-done').addEventListener('click', closeSheet);
+$('sheet-backdrop').addEventListener('click', (e) => { if (e.target === $('sheet-backdrop')) closeSheet(); });
+
+function renderSheet() {
+  const body = $('sheet-body');
+  const tab = activeTab();
+  if (state.activeSheet === 'pagemenu') {
+    const isStart = !tab.host;
+    $('sheet-title').textContent = isStart ? 'Aqualite' : tab.host;
+    if (isStart) {
+      body.innerHTML = `<div class="group"><button class="row btn-row" id="pm-open-settings"><span>Aqualite Settings</span><span style="color:var(--dim)">›</span></button></div>`;
+      $('pm-open-settings').addEventListener('click', () => openSheet('settings'));
+      return;
+    }
+    const isBm = state.bookmarks.some(b => b.host === tab.host);
+    const shOn = isShieldActive(tab.host);
+    const dkOn = state.settings.darkModeOn && !state.darkDisabled.has(tab.host);
+
+    body.innerHTML = `
+      <div class="quick-tiles">
+        <button class="qtile" id="pm-bm"><span style="font-size:18px;color:${isBm ? '#ffd43b' : 'var(--accent)'}">${isBm ? '★' : '☆'}</span>${isBm ? 'Bookmarked' : 'Bookmark'}</button>
+        <button class="qtile" id="pm-rl"><span style="font-size:18px;color:var(--accent)">👓</span>Read Later</button>
+        <button class="qtile" id="pm-cp"><span style="font-size:18px;color:var(--accent)">⧉</span>Copy Link</button>
+      </div>
+
+      <div class="group-label">Aqualite Shield</div>
+      <div class="group">
+        <div class="row">
+          <div>
+            <div>Block Ads & Trackers on ${tab.host}</div>
+            <div class="row-sub">${shOn ? tab.blocked : 0} blocked on this page • ${state.totalBlocked} total</div>
+          </div>
+          <button class="switch ${shOn ? 'on' : ''}" id="pm-shield"></button>
+        </div>
+      </div>
+
+      <div class="group-label">Dark Mode (Dark Reader)</div>
+      <div class="group">
+        <div class="row">
+          <div>
+            <div>Dark Mode on ${tab.host}</div>
+            <div class="row-sub">Dark Reader 4.9.138 engine</div>
+          </div>
+          <button class="switch ${dkOn ? 'on' : ''}" id="pm-dark"></button>
+        </div>
+        ${dkOn ? `
+          <div class="row">
+            <div>Peek Original Colours</div>
+            <button class="peek-btn ${state.peeking ? 'peeking' : ''}" id="pm-peek">${state.peeking ? 'Showing Original' : 'Hold to Peek'}</button>
+          </div>
+          <div class="slider-row">
+            <div style="display:flex;justify-content:space-between;font-size:13px;"><span>Brightness</span><span>${state.settings.brightness}%</span></div>
+            <input type="range" min="50" max="150" step="5" value="${state.settings.brightness}" id="sl-bright">
+          </div>
+          <div class="slider-row">
+            <div style="display:flex;justify-content:space-between;font-size:13px;"><span>Contrast</span><span>${state.settings.contrast}%</span></div>
+            <input type="range" min="50" max="150" step="5" value="${state.settings.contrast}" id="sl-contrast">
+          </div>
+          <div class="slider-row">
+            <div style="display:flex;justify-content:space-between;font-size:13px;"><span>Sepia</span><span>${state.settings.sepia}%</span></div>
+            <input type="range" min="0" max="100" step="5" value="${state.settings.sepia}" id="sl-sepia">
+          </div>
+        ` : ''}
+      </div>
+
+      <div class="group-label">Page Tools</div>
+      <div class="group">
+        <div class="row">
+          <span>Page Zoom</span>
+          <div class="zoom-ctrl">
+            <button class="zoom-btn" id="zm-minus">−</button>
+            <span style="min-width:46px;text-align:center;font-weight:600;font-size:14px;">${Math.round(tab.zoom * 100)}%</span>
+            <button class="zoom-btn" id="zm-plus">+</button>
+          </div>
+        </div>
+        <button class="row btn-row" id="pm-reader"><span>${tab.reader ? 'Hide Reader View' : 'Show Reader View'}</span><span style="color:var(--accent)">Aa</span></button>
+        <button class="row btn-row" id="pm-desktop"><span>${tab.desktop ? 'Request Mobile Website' : 'Request Desktop Website'}</span><span style="color:var(--dim)">${tab.desktop ? '📱' : '🖥'}</span></button>
+        <button class="row btn-row" id="pm-find"><span>Find on Page</span><span style="color:var(--dim)">🔍</span></button>
+        <button class="row btn-row" id="pm-settings"><span>Aqualite Settings</span><span style="color:var(--dim)">›</span></button>
+      </div>
+    `;
+
+    $('pm-bm').addEventListener('click', () => {
+      if (isBm) state.bookmarks = state.bookmarks.filter(b => b.host !== tab.host);
+      else state.bookmarks.unshift({ id: 'b' + Date.now(), title: tab.title, host: tab.host, favorite: true, color: '#8ab4f8' });
+      renderSheet();
+    });
+    $('pm-rl').addEventListener('click', () => {
+      if (!state.readingList.some(r => r.host === tab.host)) state.readingList.unshift({ title: tab.title, host: tab.host, read: false });
+      showToast('Added to Reading List'); closeSheet();
+    });
+    $('pm-cp').addEventListener('click', () => { showToast('Copied https://' + tab.host); closeSheet(); });
+    $('pm-shield').addEventListener('click', () => {
+      if (!state.settings.shieldOn) state.settings.shieldOn = true;
+      else if (state.shieldAllowed.has(tab.host)) state.shieldAllowed.delete(tab.host);
+      else state.shieldAllowed.add(tab.host);
+      renderAll();
+    });
+    $('pm-dark').addEventListener('click', () => {
+      if (!state.settings.darkModeOn) state.settings.darkModeOn = true;
+      else if (state.darkDisabled.has(tab.host)) state.darkDisabled.delete(tab.host);
+      else state.darkDisabled.add(tab.host);
+      renderAll();
+    });
+    const peek = $('pm-peek');
+    if (peek) {
+      const startPeek = (e) => { e.preventDefault(); state.peeking = true; renderViewport(); peek.classList.add('peeking'); peek.textContent = 'Showing Original'; };
+      const endPeek = () => { if (!state.peeking) return; state.peeking = false; renderViewport(); peek.classList.remove('peeking'); peek.textContent = 'Hold to Peek'; };
+      peek.addEventListener('pointerdown', startPeek);
+      peek.addEventListener('pointerup', endPeek);
+      peek.addEventListener('pointerleave', endPeek);
+      peek.addEventListener('pointercancel', endPeek);
+    }
+    $('sl-bright')?.addEventListener('input', (e) => { state.settings.brightness = Number(e.target.value); renderViewport(); e.target.previousElementSibling.lastElementChild.textContent = state.settings.brightness + '%'; });
+    $('sl-contrast')?.addEventListener('input', (e) => { state.settings.contrast = Number(e.target.value); renderViewport(); e.target.previousElementSibling.lastElementChild.textContent = state.settings.contrast + '%'; });
+    $('sl-sepia')?.addEventListener('input', (e) => { state.settings.sepia = Number(e.target.value); renderViewport(); e.target.previousElementSibling.lastElementChild.textContent = state.settings.sepia + '%'; });
+    $('zm-minus').addEventListener('click', () => { tab.zoom = Math.max(0.6, +(tab.zoom - 0.1).toFixed(1)); renderAll(); });
+    $('zm-plus').addEventListener('click', () => { tab.zoom = Math.min(1.8, +(tab.zoom + 0.1).toFixed(1)); renderAll(); });
+    $('pm-reader').addEventListener('click', () => { tab.reader = !tab.reader; closeSheet(); });
+    $('pm-desktop').addEventListener('click', () => { tab.desktop = !tab.desktop; showToast(tab.desktop ? 'Desktop Website' : 'Mobile Website'); closeSheet(); });
+    $('pm-find').addEventListener('click', () => { closeSheet(); $('find-bar').classList.add('open'); $('find-input').focus(); });
+    $('pm-settings').addEventListener('click', () => openSheet('settings'));
+    return;
+  }
+
+  if (state.activeSheet === 'library') {
+    $('sheet-title').textContent = state.libTab === 'bookmarks' ? 'Bookmarks' : (state.libTab === 'reading' ? 'Reading List' : 'History');
+    let rows = '';
+    if (state.libTab === 'bookmarks') {
+      rows = state.bookmarks.map(b => `<button class="row btn-row" data-go="${b.host}"><div><div>${b.title}</div><div class="row-sub">${b.host}</div></div><span style="color:#ffd43b">★</span></button>`).join('');
+    } else if (state.libTab === 'reading') {
+      rows = state.readingList.map(r => `<button class="row btn-row" data-go="${r.host}"><div><div>${r.title}</div><div class="row-sub">${r.host}</div></div></button>`).join('') || '<div class="row"><span class="row-sub">Reading List is empty</span></div>';
+    } else {
+      rows = state.history.map(h => `<button class="row btn-row" data-go="${h.host}"><div><div>${h.title}</div><div class="row-sub">${h.host}</div></div></button>`).join('') || '<div class="row"><span class="row-sub">No history yet</span></div>';
+    }
+
+    body.innerHTML = `
+      <div class="lib-tabs" style="margin:0 0 14px;">
+        <button class="lib-tab ${state.libTab==='bookmarks'?'active':''}" data-lt="bookmarks">Bookmarks</button>
+        <button class="lib-tab ${state.libTab==='reading'?'active':''}" data-lt="reading">Reading List</button>
+        <button class="lib-tab ${state.libTab==='history'?'active':''}" data-lt="history">History</button>
+      </div>
+      <div class="group">${rows}</div>
+      ${state.libTab === 'history' && state.history.length ? '<div class="group"><button class="row btn-row" id="clear-hist" style="color:#ff5c5c;justify-content:center;font-weight:600;">Clear All History</button></div>' : ''}
+    `;
+    body.querySelectorAll('[data-lt]').forEach(b => b.addEventListener('click', () => { state.libTab = b.dataset.lt; renderSheet(); }));
+    body.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => { closeSheet(); navigateTab(b.dataset.go); }));
+    $('clear-hist')?.addEventListener('click', () => { state.history = []; showToast('History Cleared'); renderSheet(); });
+    return;
+  }
+
+  if (state.activeSheet === 'settings') {
+    $('sheet-title').textContent = 'Settings';
+    body.innerHTML = `
+      <div class="group-label">Appearance & Layout</div>
+      <div class="group">
+        <div class="row">
+          <span>Dark Theme</span>
+          <button class="switch ${state.settings.theme === 'dark' ? 'on' : ''}" id="st-theme"></button>
+        </div>
+        <div class="row">
+          <span>Bottom Address Bar (Safari)</span>
+          <button class="switch ${state.settings.barPos === 'bottom' ? 'on' : ''}" id="st-barpos"></button>
+        </div>
+        <div class="row">
+          <span>Collapse Bar on Scroll</span>
+          <button class="switch ${state.settings.collapseOnScroll ? 'on' : ''}" id="st-collapse"></button>
+        </div>
+      </div>
+
+      <div class="group-label">Aqualite Shield</div>
+      <div class="group">
+        <div class="row">
+          <div><div>Enable Aqualite Shield</div><div class="row-sub">Native WebKit rules • ${state.totalBlocked} blocked</div></div>
+          <button class="switch ${state.settings.shieldOn ? 'on' : ''}" id="st-shield"></button>
+        </div>
+        <div class="row"><span>Block Ads</span><button class="switch ${state.settings.blockAds ? 'on' : ''}" id="st-ads"></button></div>
+        <div class="row"><span>Block Trackers</span><button class="switch ${state.settings.blockTrackers ? 'on' : ''}" id="st-trackers"></button></div>
+        <div class="row"><span>Block Cookie Notices</span><button class="switch ${state.settings.blockCookies ? 'on' : ''}" id="st-cookies"></button></div>
+      </div>
+
+      <div class="group-label">Dark Mode</div>
+      <div class="group">
+        <div class="row">
+          <div><div>Dark Mode for Websites</div><div class="row-sub">Dark Reader 4.9.138 (MIT)</div></div>
+          <button class="switch ${state.settings.darkModeOn ? 'on' : ''}" id="st-dark"></button>
+        </div>
+      </div>
+
+      <div class="group-label">Memory Saver</div>
+      <div class="group">
+        <div class="row">
+          <div><div>Max Live Tabs in RAM</div><div class="row-sub">Older background tabs snapshot & unload</div></div>
+          <div class="zoom-ctrl">
+            <button class="zoom-btn" id="st-mem-minus">−</button>
+            <span style="min-width:24px;text-align:center;font-weight:700;">${state.settings.maxLiveTabs}</span>
+            <button class="zoom-btn" id="st-mem-plus">+</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="group-label">About</div>
+      <div class="group">
+        <div class="row">
+          <div style="display:flex;align-items:center;gap:12px;">
+            <img src="./logo.png" style="width:38px;height:38px;border-radius:9px;">
+            <div><div style="font-weight:600;">Aqualite for iOS</div><div class="row-sub">Version 0.1.0 • MIT License</div></div>
+          </div>
+        </div>
+      </div>
+    `;
+    $('st-theme').addEventListener('click', () => { state.settings.theme = state.settings.theme === 'dark' ? 'light' : 'dark'; renderAll(); });
+    $('st-barpos').addEventListener('click', () => { state.settings.barPos = state.settings.barPos === 'bottom' ? 'top' : 'bottom'; renderAll(); });
+    $('st-collapse').addEventListener('click', () => { state.settings.collapseOnScroll = !state.settings.collapseOnScroll; if (!state.settings.collapseOnScroll) state.collapsed = false; renderAll(); });
+    $('st-shield').addEventListener('click', () => { state.settings.shieldOn = !state.settings.shieldOn; renderAll(); });
+    $('st-ads').addEventListener('click', () => { state.settings.blockAds = !state.settings.blockAds; renderAll(); });
+    $('st-trackers').addEventListener('click', () => { state.settings.blockTrackers = !state.settings.blockTrackers; renderAll(); });
+    $('st-cookies').addEventListener('click', () => { state.settings.blockCookies = !state.settings.blockCookies; renderAll(); });
+    $('st-dark').addEventListener('click', () => { state.settings.darkModeOn = !state.settings.darkModeOn; renderAll(); });
+    $('st-mem-minus').addEventListener('click', () => { state.settings.maxLiveTabs = Math.max(2, state.settings.maxLiveTabs - 1); renderSheet(); });
+    $('st-mem-plus').addEventListener('click', () => { state.settings.maxLiveTabs = Math.min(8, state.settings.maxLiveTabs + 1); renderSheet(); });
+  }
+}
+
+renderAll();
+</script>
+</body>
+</html>
